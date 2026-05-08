@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZenithPay — Recargas Venezuela</title>
+
+  <!-- Fuentes de Google - Orbitron pa los títulos, Exo 2 pa el texto normal -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Estilos -->
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+
+  <!-- ============================================================
+       EFECTOS DE FONDO
+       Estos divs no tienen contenido, solo son pa los blobs de luz
+       que se mueven en el fondo. Se animan con CSS.
+       ============================================================ -->
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <!-- ============================================================
+       TOAST DE NOTIFICACIÓN
+       Este div aparece cuando el usuario copia algo al portapapeles.
+       Se muestra/oculta con JS añadiendo la clase "show"
+       ============================================================ -->
+  <div id="toast">✓ &nbsp;¡Copiado al portapapeles!</div>
+
+
+  <!-- ============================================================
+       NAVBAR
+       Sticky arriba, fondo con blur pa que se vea el fondo al hacer scroll
+       ============================================================ -->
+  <nav>
+    <a href="#" class="logo">ZENITH<span class="logo-pay">PAY</span></a>
+
+    <!-- Links de navegación - en móvil esto se oculta con CSS -->
+    <ul class="nav-links">
+      <li><a href="#productos">Productos</a></li>
+      <li><a href="#recargar">Recargar</a></li>
+      <li><a href="#nosotros">Nosotros</a></li>
+    </ul>
+
+    <!-- Botón de acción principal del nav -->
+    <button class="nav-cta" onclick="document.getElementById('productos').scrollIntoView({behavior:'smooth'})">
+      Recargar ahora
+    </button>
+  </nav>
+
+
+  <!-- ============================================================
+       HERO SECTION
+       La parte principal arriba de todo. Dos columnas:
+       izquierda = texto, derecha = animación decorativa
+       ============================================================ -->
+  <section class="hero">
+    <div class="hero-text">
+
+      <!-- Badgecito verde de "en línea" -->
+      <div class="hero-badge">
+        <span class="badge-dot"></span>
+        Venezuela &bull; Recargas 24/7
+      </div>
+
+      <h1>
+        RECARGA<br />
+        <span class="hero-accent">SIN LÍMITES</span><br />
+        TU JUEGO
+      </h1>
+
+      <p class="hero-sub">
+        Free Fire, Roblox, CoD Mobile, Blood Strike y más.
+        Pago Móvil instantáneo, entrega en minutos.
+      </p>
+
+      <!-- Dos botones - uno pa ir a los juegos, otro pa ir directo al formulario -->
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="document.getElementById('productos').scrollIntoView({behavior:'smooth'})">
+          Ver Juegos
+        </button>
+        <button class="btn-secondary" onclick="document.getElementById('recargar').scrollIntoView({behavior:'smooth'})">
+          Recargar Ya
+        </button>
+      </div>
+    </div>
+
+    <!-- Decoración animada del lado derecho -->
+    <div class="hero-visual">
+      <div class="hero-img-wrap">
+        <div class="hero-ring"></div>
+        <div class="hero-ring-2"></div>
+        <div class="hero-char">🎮</div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ============================================================
+       BARRA DE STATS
+       Solo métricas reales - nada de números inventados
+       ============================================================ -->
+  <div class="stats-bar">
+    <div class="stat-item">
+      <div class="stat-icon">🔒</div>
+      <div>
+        <div class="stat-val">100%</div>
+        <div class="stat-label">Pago seguro</div>
+      </div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-icon">⚡</div>
+      <div>
+        <div class="stat-val">Rápido</div>
+        <div class="stat-label">Entrega en minutos</div>
+      </div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-icon">📱</div>
+      <div>
+        <div class="stat-val">Pago Móvil</div>
+        <div class="stat-label">Todos los bancos VE</div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ============================================================
+       SECCIÓN DE PRODUCTOS
+       Aquí van las cards de cada juego igual que en HydraGG.
+       Cada card llama a seleccionarJuego() con el ID del juego
+       cuando el usuario le da click.
+       ============================================================ -->
+  <section class="section" id="productos">
+    <div class="section-header">
+      <span class="section-tag">Catálogo</span>
+      <h2>SELECCIONA UN <span class="grad-text">PRODUCTO</span></h2>
+      <p class="section-sub">Elige tu juego y recarga al instante con Pago Móvil</p>
+    </div>
+
+    <!-- Grid de juegos - 3 columnas en desktop, 2 en móvil -->
+    <div class="games-grid" id="games-grid"></div>
+    <!-- /games-grid -->
+
+  </section>
+
+
+  <!-- ============================================================
+       SECCIÓN DE RECARGA
+       Aparece cuando el usuario selecciona un juego.
+       Tiene 3 partes:
+         1. Header con el juego seleccionado
+         2. Grid de paquetes estilo la imagen de referencia
+         3. Formulario + datos de pago
+       ============================================================ -->
+  <section class="section recharge-section" id="recargar">
+
+    <!-- Header de la sección con tasa del día -->
+    <div class="section-header">
+      <span class="section-tag">Recarga</span>
+      <h2>ELIGE TU <span class="grad-text">PAQUETE</span></h2>
+
+      <!-- Badge con la tasa - la actualizo desde JS al cargar la página -->
+      <div class="tasa-badge">
+        <span class="tasa-dot"></span>
+        Tasa del día: Bs. <span id="tasa-display">--</span> / $1
+      </div>
+    </div>
+
+    <!-- Este bloque aparece cuando el usuario toca un juego.
+         Por defecto está oculto, JS lo muestra. -->
+    <div id="recharge-content" class="recharge-content" style="display: none;">
+
+      <!-- Nombre del juego seleccionado actualmente -->
+      <div class="selected-game-header">
+        <img id="selected-game-img" src="" alt="" class="selected-game-img" />
+        <div>
+          <p class="selected-game-label">Juego seleccionado</p>
+          <h3 id="selected-game-name" class="selected-game-name">—</h3>
+        </div>
+        <!-- Botón pa cambiar de juego -->
+        <button class="btn-cambiar" onclick="volverAJuegos()">← Cambiar juego</button>
+      </div>
+
+      <!-- Grid de paquetes - estilo la imagen de referencia con el hexágono y precio en Bs.
+           Los paquetes se generan dinámicamente con JS según el juego -->
+      <div id="paquetes-grid" class="paquetes-grid">
+        <!-- JS los mete acá -->
+      </div>
+
+      <!-- Línea divisoria entre los paquetes y el formulario -->
+      <div class="divider"></div>
+
+      <!-- FORMULARIO + PAGO MÓVIL
+           Dos columnas en desktop, una en móvil
+           ========================================= -->
+      <div class="form-payment-wrap">
+
+        <!-- IZQUIERDA: Datos del jugador -->
+        <div class="form-card">
+          <h4 class="form-title">📋 Tus datos de jugador</h4>
+
+          <div class="field-group">
+            <label class="field-label" for="inp-id">🆔 ID de Jugador</label>
+            <input
+              type="text"
+              id="inp-id"
+              class="field-input"
+              placeholder="Ej: 123456789"
+              oninput="localStorage.setItem('zp_id', this.value)"
+            />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="inp-nick">👤 Nickname en el juego</label>
+            <input
+              type="text"
+              id="inp-nick"
+              class="field-input"
+              placeholder="Ej: ProGamer2025"
+              oninput="localStorage.setItem('zp_nick', this.value)"
+            />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="inp-ref">🔖 Referencia del pago <span class="label-opt">(opcional)</span></label>
+            <input
+              type="text"
+              id="inp-ref"
+              class="field-input"
+              placeholder="Últimos dígitos de la transferencia"
+            />
+          </div>
+
+          <!-- Resumen del pedido - aparece cuando se selecciona un paquete -->
+          <div id="resumen-pedido" class="resumen-pedido" style="display: none;">
+            <p class="resumen-label">Resumen del pedido</p>
+            <div class="resumen-row">
+              <span>Paquete</span>
+              <strong id="resumen-paquete">—</strong>
+            </div>
+            <div class="resumen-row">
+              <span>Monto USD</span>
+              <strong id="resumen-usd" class="resumen-usd">—</strong>
+            </div>
+            <div class="resumen-row resumen-total">
+              <span>Total en Bs.</span>
+              <strong id="resumen-bs" class="resumen-bs">—</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- DERECHA: Datos de Pago Móvil + botón confirmar -->
+        <div class="form-card">
+          <h4 class="form-title">💳 Datos de Pago Móvil</h4>
+
+          <!-- Los datos del banco los cambio desde CONFIG en el JS -->
+          <div class="pm-panel">
+
+            <div class="pm-row">
+              <div>
+                <p class="pm-field-name">Banco</p>
+                <!-- 
+                  OJO: el contenido de estos span lo pone el JS al cargar
+                  pa que si cambio el banco en CONFIG se actualice solo
+                -->
+                <p class="pm-field-val" id="pm-banco">—</p>
+              </div>
+              <button class="copy-btn" onclick="copiar(CONFIG.BANCO, this)">Copiar</button>
+            </div>
+
+            <div class="pm-row">
+              <div>
+                <p class="pm-field-name">Cédula / RIF</p>
+                <p class="pm-field-val" id="pm-cedula">—</p>
+              </div>
+              <button class="copy-btn" onclick="copiar(CONFIG.CEDULA, this)">Copiar</button>
+            </div>
+
+            <div class="pm-row">
+              <div>
+                <p class="pm-field-name">Teléfono</p>
+                <p class="pm-field-val" id="pm-tel">—</p>
+              </div>
+              <button class="copy-btn" onclick="copiar(CONFIG.TEL, this)">Copiar</button>
+            </div>
+
+          </div>
+          <!-- /pm-panel -->
+
+          <!-- Aviso pa que el cliente guarde el comprobante -->
+          <div class="aviso-comprobante">
+            ⚠️ Realiza el pago y guarda el <strong>comprobante</strong>.
+            Al confirmar adjúntalo por WhatsApp.
+          </div>
+
+          <!-- Botón gordo que manda todo a WhatsApp -->
+          <button class="submit-btn" onclick="confirmarPedido()">
+            ✅ CONFIRMAR Y ENVIAR POR WHATSAPP
+          </button>
+        </div>
+
+      </div>
+      <!-- /form-payment-wrap -->
+
+    </div>
+    <!-- /recharge-content -->
+
+    <!-- Mensaje que se ve si no han seleccionado juego todavía -->
+    <div id="recharge-placeholder" class="recharge-placeholder">
+      <div class="placeholder-icon">👆</div>
+      <p>Selecciona un juego arriba para ver los paquetes disponibles</p>
+    </div>
+
+  </section>
+
+
+  <!-- ============================================================
+       SECCIÓN NOSOTROS
+       Honesta, sin números inventados
+       ============================================================ -->
+  <section class="section about-section" id="nosotros">
+    <div class="about-wrap">
+
+      <!-- Lado izquierdo: decoración -->
+      <div class="about-visual">
+        <div class="about-emoji-wrap">🕹️</div>
+      </div>
+
+      <!-- Lado derecho: texto -->
+      <div class="about-text">
+        <span class="section-tag">Sobre Nosotros</span>
+        <h2>ACERCA DE <span class="grad-text">ZENITHPAY</span></h2>
+
+        <p>
+          Somos un servicio de recargas gaming para Venezuela.
+          Cada pedido se procesa manualmente para garantizar
+          precisión y seguridad en cada transacción.
+        </p>
+        <p>
+          Pagos por Pago Móvil, atención directa por WhatsApp
+          y entrega rápida. Sin complicaciones.
+        </p>
+
+        <!-- Solo métricas reales -->
+        <div class="about-stats">
+          <div class="about-stat">
+            <span class="about-stat-val" style="color: var(--accent-1);">4</span>
+            <span class="about-stat-label">Juegos disponibles</span>
+          </div>
+          <div class="about-stat">
+            <span class="about-stat-val" style="color: var(--accent-2);">24/7</span>
+            <span class="about-stat-label">Atención WhatsApp</span>
+          </div>
+          <div class="about-stat">
+            <span class="about-stat-val" style="color: var(--accent-3);">100%</span>
+            <span class="about-stat-label">Pago seguro</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ============================================================
+       FOOTER
+       ============================================================ -->
+  <footer id="contacto">
+    <span class="foot-logo">ZENITH<span style="color: var(--accent-2);">PAY</span></span>
+    <p>Venezuela &bull; Recargas Gaming &bull; Pago Móvil &bull; 24/7</p>
+    <p class="foot-copy">© 2025 ZenithPay. Hecho para gamers venezolanos 🎮</p>
+  </footer>
+
+
+    <a
+    href="https://wa.me/584220178361"
+    class="wa-float"
+    target="_blank"
+    >
+    💬
+    </a>
+  <!-- Script al final pa que el DOM esté listo cuando corra -->
+  <script src="app.js"></script>
+
+</body>
+</html>

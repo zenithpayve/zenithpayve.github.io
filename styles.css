@@ -1,0 +1,1271 @@
+/* =============================================================
+   styles.css — ZenithPay
+   Empiezo con las variables pa poder cambiar colores rápido
+   desde un solo lugar sin andar buscando por todo el archivo
+   ============================================================= */
+
+:root {
+  /* Paleta principal */
+  --bg-deep:     #05071a;   /* fondo más oscuro */
+  --bg-mid:      #0d1035;   /* un poco más claro */
+  --bg-card:     #111535;   /* fondo de tarjetas */
+  --bg-card2:    #0e1230;
+
+  /* Acentos */
+  --accent-1:    #a855f7;   /* violeta */
+  --accent-2:    #22d3ee;   /* cian */
+  --accent-3:    #f59e0b;   /* ámbar - pa la tasa y detalles cálidos */
+
+  /* Texto */
+  --text-hi:     #f1f5f9;
+  --text-mid:    #94a3b8;
+  --text-lo:     #475569;
+
+  /* Bordes */
+  --border-dim:  rgba(168, 85, 247, 0.15);
+  --border-glow: rgba(168, 85, 247, 0.45);
+
+  /* Color verde pa el badge "DISPONIBLE" como en la referencia */
+  --verde-disponible: #22c55e;
+}
+
+
+/* =============================================================
+   RESET BÁSICO
+   Lo mínimo pa que no haya sorpresas entre navegadores
+   ============================================================= */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Exo 2', sans-serif;
+  background: var(--bg-deep);
+  color: var(--text-hi);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Cuadrícula de fondo - da el efecto tech/gaming */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background:
+    linear-gradient(rgba(168, 85, 247, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(168, 85, 247, 0.04) 1px, transparent 1px);
+  background-size: 44px 44px;
+  pointer-events: none;
+}
+
+/* Scrollbar personalizada */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg-deep); }
+::-webkit-scrollbar-thumb { background: var(--accent-1); border-radius: 2px; }
+
+
+/* =============================================================
+   ORBES DE LUZ DE FONDO
+   Son los blobs borrosos que se mueven suavemente en el fondo.
+   Uno violeta arriba-izquierda, uno cian abajo-derecha
+   ============================================================= */
+
+.orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(80px);
+  pointer-events: none;
+  z-index: 0;
+  animation: orb-drift 8s ease-in-out infinite alternate;
+}
+
+.orb-1 {
+  width: 500px;
+  height: 500px;
+  top: -150px;
+  left: -100px;
+  background: rgba(168, 85, 247, 0.12);
+}
+
+.orb-2 {
+  width: 400px;
+  height: 400px;
+  bottom: -100px;
+  right: -80px;
+  background: rgba(34, 211, 238, 0.10);
+  animation-delay: -4s; /* pa que no se muevan sincronizados */
+}
+
+@keyframes orb-drift {
+  from { transform: translate(0, 0); }
+  to   { transform: translate(30px, 20px); }
+}
+
+
+/* =============================================================
+   TOAST DE NOTIFICACIÓN
+   Aparece abajo del todo cuando el usuario copia algo.
+   El JS le agrega la clase "show" pa que suba
+   ============================================================= */
+
+#toast {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%) translateY(120px); /* empieza fuera de pantalla */
+  padding: 14px 28px;
+  border-radius: 14px;
+  z-index: 9999;
+  background: linear-gradient(135deg, #06d6a0, #22d3ee);
+  color: #fff;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Cuando el JS le agrega "show", sube a su posición */
+#toast.show {
+  transform: translateX(-50%) translateY(0);
+}
+
+
+/* =============================================================
+   NAVBAR
+   Pegajosa arriba, fondo con blur glass
+   ============================================================= */
+
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 32px;
+  background: rgba(5, 7, 26, 0.88);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border-dim);
+}
+
+/* Logo con gradiente en el texto */
+.logo {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  text-decoration: none;
+  color: var(--accent-1);
+}
+
+.logo-pay {
+  color: var(--accent-2);
+}
+
+/* Links del medio */
+.nav-links {
+  display: flex;
+  gap: 28px;
+  list-style: none;
+}
+
+.nav-links a {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-mid);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.nav-links a:hover {
+  color: var(--accent-2);
+}
+
+/* Botón de acción del nav */
+.nav-cta {
+  padding: 9px 22px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+  color: white;
+  font-family: 'Exo 2', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  transition: opacity 0.2s, transform 0.15s;
+}
+
+.nav-cta:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+
+/* =============================================================
+   HERO
+   Dos columnas: texto a la izquierda, decoración a la derecha
+   ============================================================= */
+
+.hero {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  align-items: center;
+  padding: 80px 60px 60px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* Badge verde de "en línea" */
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  margin-bottom: 20px;
+  background: rgba(168, 85, 247, 0.12);
+  border: 1px solid rgba(168, 85, 247, 0.35);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--accent-1);
+}
+
+/* El puntito que pulsa */
+.badge-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--verde-disponible);
+  animation: pulse-dot 1.8s ease-in-out infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.4; transform: scale(1.4); }
+}
+
+.hero h1 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(32px, 4vw, 54px);
+  font-weight: 900;
+  line-height: 1.08;
+  letter-spacing: 2px;
+  margin-bottom: 16px;
+}
+
+/* La parte del título con gradiente */
+.hero-accent {
+  background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-sub {
+  font-size: 15px;
+  color: var(--text-mid);
+  line-height: 1.7;
+  max-width: 440px;
+  margin-bottom: 36px;
+}
+
+.hero-btns {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+/* Botones reutilizables */
+.btn-primary {
+  padding: 14px 32px;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  background: linear-gradient(135deg, var(--accent-1), #7c3aed);
+  color: white;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  box-shadow: 0 0 30px rgba(168, 85, 247, 0.35);
+  transition: all 0.25s;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 40px rgba(168, 85, 247, 0.55);
+}
+
+.btn-secondary {
+  padding: 14px 32px;
+  border-radius: 12px;
+  cursor: pointer;
+  background: transparent;
+  border: 1.5px solid rgba(34, 211, 238, 0.4);
+  color: var(--accent-2);
+  font-family: 'Orbitron', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  transition: all 0.25s;
+}
+
+.btn-secondary:hover {
+  background: rgba(34, 211, 238, 0.08);
+  border-color: var(--accent-2);
+}
+
+/* Decoración animada del hero */
+.hero-visual {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.hero-img-wrap {
+  position: relative;
+  width: 360px;
+  height: 360px;
+}
+
+/* Los anillos que giran alrededor del emoji */
+.hero-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(168, 85, 247, 0.25);
+  animation: spin-ring 15s linear infinite;
+}
+
+.hero-ring-2 {
+  position: absolute;
+  inset: 20px;
+  border-radius: 50%;
+  border: 1px dashed rgba(34, 211, 238, 0.2);
+  animation: spin-ring 10s linear infinite reverse;
+}
+
+@keyframes spin-ring {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.hero-char {
+  position: absolute;
+  inset: 30px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 40%, rgba(168, 85, 247, 0.25), rgba(34, 211, 238, 0.1));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 110px;
+  animation: hero-float 4s ease-in-out infinite;
+}
+
+@keyframes hero-float {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-14px); }
+}
+
+
+/* =============================================================
+   STATS BAR
+   La franja que va entre el hero y los juegos
+   ============================================================= */
+
+.stats-bar {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px; /* el gap hace el efecto de líneas separadoras */
+  background: var(--border-dim);
+  border-top: 1px solid var(--border-dim);
+  border-bottom: 1px solid var(--border-dim);
+}
+
+.stat-item {
+  background: rgba(13, 16, 53, 0.85);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 20px 32px;
+}
+
+.stat-icon {
+  font-size: 28px;
+  flex-shrink: 0;
+}
+
+.stat-val {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 20px;
+  font-weight: 900;
+  background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.stat-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-mid);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+
+/* =============================================================
+   SECTION — CONTENEDOR GENÉRICO
+   Lo uso pa centrar y darle padding a las secciones principales
+   ============================================================= */
+
+.section {
+  position: relative;
+  z-index: 1;
+  padding: 70px 40px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.section-header {
+  margin-bottom: 40px;
+}
+
+/* Tag pequeño arriba del título */
+.section-tag {
+  display: inline-block;
+  padding: 5px 16px;
+  border-radius: 999px;
+  background: rgba(34, 211, 238, 0.1);
+  border: 1px solid rgba(34, 211, 238, 0.3);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--accent-2);
+  margin-bottom: 14px;
+}
+
+.section h2 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(24px, 3vw, 38px);
+  font-weight: 900;
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+}
+
+/* Gradiente reutilizable pa partes del texto */
+.grad-text {
+  background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.section-sub {
+  color: var(--text-mid);
+  font-size: 15px;
+}
+
+/* Badge de tasa del día */
+.tasa-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 20px;
+  border-radius: 999px;
+  margin-top: 14px;
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent-3);
+}
+
+.tasa-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-3);
+  animation: pulse-dot 1.8s ease-in-out infinite;
+  display: inline-block;
+}
+
+
+/* =============================================================
+   GRID DE JUEGOS
+   3 columnas en desktop, 2 en tablet, 2 en móvil
+   Inspirado en el diseño de HydraGG de la imagen de referencia
+   ============================================================= */
+
+.games-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+/* Card de cada juego */
+.game-card {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  cursor: pointer;
+  aspect-ratio: 4 / 3; /* rectangulares horizontales como en la referencia */
+  border: 1px solid var(--border-dim);
+  transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+}
+
+.game-card:hover {
+  transform: translateY(-5px) scale(1.02);
+  box-shadow: 0 16px 48px rgba(168, 85, 247, 0.3);
+  border-color: var(--border-glow);
+}
+
+/* Estado seleccionado (el JS lo pone cuando el usuario toca la card) */
+.game-card.selected {
+  border-color: var(--accent-2);
+  box-shadow: 0 0 0 2px var(--accent-2), 0 16px 48px rgba(34, 211, 238, 0.25);
+}
+
+.card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: transform 0.5s;
+  display: block;
+}
+
+.game-card:hover .card-img {
+  transform: scale(1.07);
+}
+
+/* Gradiente oscuro abajo pa que se lea el título */
+.card-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(5, 7, 26, 0.95) 0%,
+    rgba(5, 7, 26, 0.4) 45%,
+    transparent 100%
+  );
+}
+
+/* Badge verde "DISPONIBLE" arriba-izquierda como en la referencia */
+.card-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.card-badge.disponible {
+  background: var(--verde-disponible);
+  color: white;
+}
+
+/* Contenedor del título y botón de la card */
+.card-body {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 16px;
+  z-index: 2;
+}
+
+.card-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: #fff;
+  text-align: center;
+}
+
+
+/* =============================================================
+   SECCIÓN DE RECARGA — ESTADOS
+   ============================================================= */
+
+.recharge-section {
+  background: rgba(13, 16, 53, 0.35);
+  border-top: 1px solid var(--border-dim);
+  border-bottom: 1px solid var(--border-dim);
+  max-width: 100%;
+  padding: 70px 40px;
+}
+
+/* El contenido se acota a 1200px */
+.recharge-section .section-header,
+.recharge-content,
+.recharge-placeholder {
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Placeholder cuando no han elegido juego */
+.recharge-placeholder {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-mid);
+  font-size: 16px;
+}
+
+.placeholder-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+  opacity: 0.6;
+}
+
+
+/* =============================================================
+   CABECERA DEL JUEGO SELECCIONADO
+   Muestra la imagen chica y el nombre del juego activo
+   ============================================================= */
+
+.selected-game-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 22px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-dim);
+  margin-bottom: 28px;
+}
+
+.selected-game-img {
+  width: 60px;
+  height: 60px;
+  border-radius: 12px;
+  object-fit: cover;
+  border: 1px solid var(--border-dim);
+}
+
+.selected-game-label {
+  font-size: 11px;
+  color: var(--text-lo);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.selected-game-name {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: var(--accent-2);
+}
+
+/* Botón pa volver a elegir otro juego */
+.btn-cambiar {
+  margin-left: auto;
+  padding: 8px 18px;
+  border-radius: 10px;
+  border: 1px solid var(--border-dim);
+  background: transparent;
+  color: var(--text-mid);
+  font-family: 'Exo 2', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.btn-cambiar:hover {
+  border-color: var(--accent-2);
+  color: var(--accent-2);
+}
+
+
+/* =============================================================
+   GRID DE PAQUETES
+   Estilo la imagen de referencia (imagen 2):
+   - Fondo oscuro rojizo/oscuro con esquinas redondeadas
+   - Ícono de hexágono + número grande
+   - Precio en Bs. abajo
+   - Badge "Agotado" si no hay stock (el JS puede añadirlo)
+   ============================================================= */
+
+.paquetes-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 32px;
+}
+
+/* Card de cada paquete */
+.pkg-card {
+  position: relative;
+  border-radius: 16px;
+  padding: 24px 16px 20px;
+  cursor: pointer;
+  text-align: center;
+  background: var(--bg-card);
+  border: 1.5px solid transparent;
+  transition: all 0.25s;
+  /* el fondo interior con el degradado sutil */
+  background-image: linear-gradient(135deg, rgba(255,255,255,0.03) 0%, transparent 100%);
+}
+
+.pkg-card:hover {
+  border-color: var(--accent-1);
+  box-shadow: 0 0 20px rgba(168, 85, 247, 0.2);
+  transform: translateY(-3px);
+}
+
+/* Estado seleccionado */
+.pkg-card.selected {
+  border-color: var(--accent-2);
+  background-color: rgba(34, 211, 238, 0.07);
+  box-shadow: 0 0 24px rgba(34, 211, 238, 0.2);
+}
+
+/* Badge de agotado (por si en el futuro se necesita) */
+.pkg-badge-agotado {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  background: rgba(239, 68, 68, 0.8);
+  color: white;
+}
+
+/* Ícono hexágono y número - el número grande del centro */
+.pkg-icon-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.pkg-hex {
+  font-size: 22px;
+  opacity: 0.8;
+}
+
+.pkg-amount {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 28px;
+  font-weight: 900;
+  color: var(--accent-3); /* ámbar como en la referencia */
+  line-height: 1;
+}
+
+/* El precio en Bs. debajo del número */
+.pkg-bs {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-mid);
+  margin-bottom: 4px;
+}
+
+/* El precio en USD más chiquito */
+.pkg-usd {
+  font-size: 11px;
+  color: var(--text-lo);
+  letter-spacing: 1px;
+}
+
+
+/* =============================================================
+   LÍNEA DIVISORIA
+   ============================================================= */
+
+.divider {
+  height: 1px;
+  background: var(--border-dim);
+  margin: 0 0 32px;
+}
+
+
+/* =============================================================
+   FORMULARIO + PAGO MÓVIL
+   Dos columnas en desktop, una sola en móvil
+   ============================================================= */
+
+.form-payment-wrap {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+/* Tarjeta de formulario o de pago */
+.form-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-dim);
+  border-radius: 22px;
+  padding: 28px;
+}
+
+.form-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: var(--text-hi);
+  margin-bottom: 22px;
+}
+
+/* Grupos de campo */
+.field-group {
+  margin-bottom: 18px;
+}
+
+.field-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-mid);
+  margin-bottom: 8px;
+}
+
+.label-opt {
+  font-weight: 400;
+  color: var(--text-lo);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.field-input {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text-hi);
+  font-family: 'Exo 2', sans-serif;
+  font-size: 15px;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.field-input:focus {
+  outline: none;
+  border-color: rgba(168, 85, 247, 0.6);
+  background: rgba(168, 85, 247, 0.05);
+}
+
+.field-input::placeholder {
+  color: var(--text-lo);
+}
+
+
+/* =============================================================
+   RESUMEN DEL PEDIDO
+   Aparece en la tarjeta del formulario cuando se elige un paquete
+   ============================================================= */
+
+.resumen-pedido {
+  border-radius: 14px;
+  padding: 18px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-dim);
+  margin-top: 8px;
+}
+
+.resumen-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-lo);
+  margin-bottom: 12px;
+}
+
+.resumen-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  font-size: 14px;
+  color: var(--text-mid);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.resumen-total {
+  border-bottom: none;
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-dim);
+  font-size: 16px;
+  color: var(--text-hi);
+}
+
+.resumen-usd { color: var(--accent-1); }
+.resumen-bs  { color: var(--accent-2); font-size: 18px; }
+
+
+/* =============================================================
+   PANEL DE PAGO MÓVIL
+   ============================================================= */
+
+.pm-panel {
+  border-radius: 16px;
+  padding: 18px;
+  background: linear-gradient(135deg, rgba(6, 214, 160, 0.07), rgba(34, 211, 238, 0.04));
+  border: 1px solid rgba(6, 214, 160, 0.2);
+  margin-bottom: 16px;
+}
+
+.pm-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 10px;
+  margin-bottom: 8px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.pm-row:last-child {
+  margin-bottom: 0;
+}
+
+.pm-field-name {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-lo);
+  margin-bottom: 3px;
+}
+
+.pm-field-val {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-hi);
+}
+
+/* Botón de copiar */
+.copy-btn {
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  background: rgba(34, 211, 238, 0.1);
+  color: var(--accent-2);
+  font-family: 'Exo 2', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  transition: background 0.2s, color 0.2s;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.copy-btn:hover,
+.copy-btn.copied {
+  background: rgba(6, 214, 160, 0.2);
+  color: #06d6a0;
+}
+
+/* Aviso amarillo del comprobante */
+.aviso-comprobante {
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: rgba(255, 200, 0, 0.07);
+  border: 1px solid rgba(255, 200, 0, 0.2);
+  font-size: 12px;
+  color: #fbbf24;
+  line-height: 1.6;
+  margin-bottom: 18px;
+}
+
+/* Botón de confirmar - el más importante de la página */
+.submit-btn {
+  width: 100%;
+  padding: 16px;
+  border-radius: 14px;
+  border: none;
+  cursor: pointer;
+  background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+  color: white;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  box-shadow: 0 8px 28px rgba(168, 85, 247, 0.35);
+  transition: all 0.25s;
+}
+
+.submit-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 36px rgba(168, 85, 247, 0.5);
+}
+
+.submit-btn:active {
+  transform: scale(0.98);
+}
+
+
+/* =============================================================
+   SECCIÓN NOSOTROS
+   ============================================================= */
+
+.about-section {
+  max-width: 1200px;
+}
+
+.about-wrap {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  gap: 60px;
+  align-items: center;
+}
+
+.about-visual {
+  border-radius: 24px;
+  overflow: hidden;
+  border: 1px solid var(--border-dim);
+  background: radial-gradient(circle at 40% 40%, rgba(168, 85, 247, 0.15), rgba(34, 211, 238, 0.05));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 280px;
+}
+
+.about-emoji-wrap {
+  font-size: 100px;
+  animation: hero-float 4s ease-in-out infinite;
+}
+
+.about-text p {
+  color: var(--text-mid);
+  line-height: 1.8;
+  font-size: 15px;
+  margin-top: 16px;
+}
+
+.about-stats {
+  display: flex;
+  gap: 32px;
+  flex-wrap: wrap;
+  margin-top: 28px;
+}
+
+.about-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.about-stat-val {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 28px;
+  font-weight: 900;
+}
+
+.about-stat-label {
+  font-size: 12px;
+  color: var(--text-mid);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+
+/* =============================================================
+   FOOTER
+   ============================================================= */
+
+footer {
+  position: relative;
+  z-index: 1;
+  padding: 40px;
+  text-align: center;
+  border-top: 1px solid var(--border-dim);
+  color: var(--text-lo);
+  font-size: 13px;
+}
+
+.foot-logo {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--accent-1);
+  display: block;
+  margin-bottom: 10px;
+}
+
+.foot-copy {
+  margin-top: 8px;
+  opacity: 0.6;
+}
+
+
+/* =============================================================
+   RESPONSIVE — MÓVIL PRIMERO
+   Cambios pa pantallas pequeñas
+   ============================================================= */
+
+@media (max-width: 900px) {
+  nav {
+    padding: 12px 20px;
+  }
+
+  /* Oculto los links del nav en móvil */
+  .nav-links {
+    display: none;
+  }
+
+  .hero {
+    grid-template-columns: 1fr;
+    padding: 50px 24px 40px;
+    gap: 20px;
+  }
+
+  /* En móvil no tiene sentido mostrar la decoración */
+  .hero-visual {
+    display: none;
+  }
+
+  .hero h1 {
+    font-size: 30px;
+  }
+
+  .stats-bar {
+    grid-template-columns: 1fr;
+  }
+
+  .section {
+    padding: 50px 20px;
+  }
+
+  .recharge-section {
+    padding: 50px 20px;
+  }
+
+  /* 2 columnas en móvil pa los juegos */
+  .games-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* También 2 columnas pa los paquetes */
+  .paquetes-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* El formulario en una sola columna */
+  .form-payment-wrap {
+    grid-template-columns: 1fr;
+  }
+
+  .about-wrap {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .about-visual {
+    min-height: 180px;
+  }
+
+  .selected-game-header {
+    flex-wrap: wrap;
+  }
+
+  .btn-cambiar {
+    margin-left: 0;
+    width: 100%;
+    text-align: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .games-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .paquetes-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .pkg-amount {
+    font-size: 22px;
+  }
+
+  .hero-btns {
+    flex-direction: column;
+  }
+
+  .btn-primary,
+  .btn-secondary {
+    width: 100%;
+    text-align: center;
+  }
+}
+
+/* =============================================================
+   BOTÓN FLOTANTE WHATSAPP
+   ============================================================= */
+
+.wa-float {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #25d366;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  text-decoration: none;
+  z-index: 999;
+  box-shadow: 0 10px 30px rgba(37, 211, 102, 0.4);
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+
+.wa-float:hover {
+  transform: scale(1.08);
+  box-shadow: 0 14px 40px rgba(37, 211, 102, 0.6);
+}
