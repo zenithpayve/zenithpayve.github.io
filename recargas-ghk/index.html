@@ -65,11 +65,21 @@ const G=()=>S.games[gi];
 function getDb(){
 if(window.supabase)return Promise.resolve(window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY));
 if(!dbPromise)dbPromise=new Promise((resolve,reject)=>{
+const sources=[
+'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js',
+'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js'
+];
+let i=0;
+const loadNext=()=>{
+if(window.supabase){resolve(window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY));return}
+if(i===sources.length){dbPromise=null;reject(new Error('No se pudo cargar Supabase desde los servidores disponibles. Revisa tu conexión o bloqueador de contenido.'));return}
 const script=document.createElement('script');
-script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
-script.onload=()=>window.supabase?resolve(window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY)):reject(new Error('La librería de Supabase no está disponible.'));
-script.onerror=()=>{dbPromise=null;reject(new Error('No se pudo cargar Supabase. Revisa tu conexión a internet o bloqueador de contenido.'))};
+script.src=sources[i++];
+script.onload=()=>window.supabase?resolve(window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY)):loadNext();
+script.onerror=()=>{script.remove();loadNext()};
 document.head.appendChild(script);
+};
+loadNext();
 });
 return dbPromise;
 }
@@ -158,8 +168,14 @@ if(!nm||ph.replace(/\D/g,'').length<10)return e.textContent='Completa tu nombre 
 if(!/^\d{6}$/.test(rf))return e.textContent='Ingresa los 6 dígitos de la referencia.';
 e.textContent='';
 const m=`*NUEVO PEDIDO - RECARGAS GHK*\n\n${g.ico} Juego: ${g.name}\n🎮 ${g.idl}: ${id}\n💎 Recarga: ${x.n} x${qty}\n💰 Total: ${fmt(x.p*qty)}\n🔢 Referencia: ${rf}\n👤 Cliente: ${nm}\n📲 WhatsApp: ${ph}\n\n(Adjunto el capture del pago)`;
-window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:'whatsapp_order_click'});
-window.open('https://wa.me/'+S.wa+'?text='+encodeURIComponent(m),'_blank');
+try{window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:'whatsapp_order_click'})}
+catch(error){console.warn('No se pudo registrar el evento de analítica:',error)}
+const url='https://wa.me/'+S.wa+'?text='+encodeURIComponent(m);
+const popup=window.open(url,'_blank');
+if(!popup){
+e.textContent='El navegador bloqueó la ventana. ';
+const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Toca aquí para abrir WhatsApp';e.append(link);
+}else popup.opener=null;
 }
 function openAdmin(t){
 D=(t&&t.games)?t:JSON.parse(JSON.stringify(S));
