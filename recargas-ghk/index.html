@@ -50,32 +50,43 @@ footer{text-align:center;color:var(--mu);font-size:12px;padding:20px 16px}
 .it{transition:transform .15s}.it:hover{transform:translateY(-2px)}.it.on{background:#2563eb22}
 .bar{position:fixed;left:0;right:0;bottom:0;display:none;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:#0e121cf2;border-top:1px solid var(--bd);z-index:6;backdrop-filter:blur(8px)}.bar.on{display:flex}.bar small{display:block;color:var(--mu);font-size:12px}.bar b{font-size:17px}
 footer{padding-bottom:90px}
-</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script></head>
+</style></head>
 <body><noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PJTL9VLV" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript><div id="root"></div><div id="modal"></div>
 <script id="state" type="application/json">{"wa": "584220178361", "pay": "Pago Móvil\nBanco: (0191) BNC\nTeléfono: 0422-0178361\nCédula: V-35043125\nPaga el monto exacto y envía el capture por WhatsApp.", "games": [{"name": "Free Fire", "ico": "🔥", "idl": "ID del jugador", "idt": "num", "soon": false, "cats": [{"name": "💎 Diamantes", "items": [{"n": "110 💎", "p": 1004}, {"n": "341 💎", "p": 2999}, {"n": "572 💎", "p": 5068}, {"n": "1.166 💎", "p": 9333}, {"n": "2.398 💎", "p": 18544}, {"n": "6.160 💎", "p": 47124}, {"n": "12.320 💎", "p": 94248}]}, {"name": "🎫 Tarjetas y pases", "items": [{"n": "Semanal Básica", "p": 1836}, {"n": "T. Semanal", "p": 3672}, {"n": "T. Mensual", "p": 13464}, {"n": "Pase Booyah", "p": 4284}]}], "cov": ""}, {"name": "Blood Strike", "ico": "🎯", "idl": "ID del jugador", "idt": "num", "soon": false, "cats": [{"name": "🪙 Oro", "items": [{"n": "100 Oro", "p": 1071}, {"n": "300 Oro", "p": 3060}, {"n": "500 Oro", "p": 5049}, {"n": "1.000 Oro", "p": 9945}, {"n": "2.000 Oro", "p": 19890}]}], "cov": ""}, {"name": "Roblox", "ico": "🧱", "idl": "Usuario de Roblox", "idt": "txt", "soon": false, "cats": [{"name": "R$ Robux", "items": [{"n": "400 R$", "p": 4284}, {"n": "800 R$", "p": 8568}, {"n": "1.700 R$", "p": 17748}, {"n": "4.500 R$", "p": 44064}, {"n": "10.000 R$", "p": 95472}]}], "cov": ""}]}</script>
 <script id="app">
 let S=JSON.parse(document.getElementById('state').textContent);
 const SUPABASE_URL='https://vtjqyiofjiwolrvwykfq.supabase.co';
 const SUPABASE_KEY='sb_publishable_AjGXcQMsqTnV-xoiY-7-Ew_-9bhvpON';
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let gi=0,cat=0,sel=-1,qty=1,D=null,ag=0,storeLoadError='';
+let dbPromise=null,gi=0,cat=0,sel=-1,qty=1,D=null,ag=0,storeLoadError='',storeTouched=false;
 const $=s=>document.querySelector(s);
 const fmt=n=>Number(n).toLocaleString('es-VE')+' Bs';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const G=()=>S.games[gi];
+function getDb(){
+if(window.supabase)return Promise.resolve(window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY));
+if(!dbPromise)dbPromise=new Promise((resolve,reject)=>{
+const script=document.createElement('script');
+script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
+script.onload=()=>window.supabase?resolve(window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY)):reject(new Error('La librería de Supabase no está disponible.'));
+script.onerror=()=>{dbPromise=null;reject(new Error('No se pudo cargar Supabase. Revisa tu conexión a internet o bloqueador de contenido.'))};
+document.head.appendChild(script);
+});
+return dbPromise;
+}
 const GR=[['#ff7a18','#b91c1c'],['#7f1d1d','#111827'],['#2563eb','#0f172a'],['#7c3aed','#1e1b4b'],['#059669','#064e3b']];
 function cover(g,c){const k=GR[Math.max(0,S.games.indexOf(g))%GR.length];return g.cov?`<div class="${c}" style="background-image:url('${esc(g.cov.replace(/'/g,'%27'))}')"></div>`:`<div class="${c}" style="background:linear-gradient(145deg,${k[0]},${k[1]})"><b>${g.ico}</b></div>`}
 function pick(i){gi=i;cat=0;sel=-1;qty=1;main();scrollTo(0,0)}
 async function initStore(){
+main();
 try{
-const {data,error}=await db.from('store_config').select('data').eq('id','main').maybeSingle();
+const client=await getDb();
+const {data,error}=await client.from('store_config').select('data').eq('id','main').maybeSingle();
 if(error)throw error;
-if(data&&data.data&&Array.isArray(data.data.games))S=data.data;
+if(data&&data.data&&Array.isArray(data.data.games)){S=data.data;if(!storeTouched)main()}
 }catch(error){
 storeLoadError=error.message||'No se pudo cargar la configuración compartida.';
 console.error('No se pudo cargar la configuración de Supabase:',error);
 }
-main();
 }
 function main(){
 const g=G();
@@ -101,6 +112,8 @@ $('#root').innerHTML=`<header><div style="display:flex;align-items:center;gap:10
 <details><summary>¿Cuánto tarda?</summary><p>Se procesa al confirmar tu pago por WhatsApp.</p></details>
 <details><summary>¿Hay reembolsos?</summary><p>No. Verifica tu ID y el producto antes de enviar el pedido.</p></details></div>
 </div><div class="bar" id="bar"></div><footer>Recargas GHK © 2026 · Las marcas pertenecen a sus respectivos dueños.</footer>`;
+$('#root').addEventListener('click',()=>{storeTouched=true},{capture:true,once:true});
+$('#root').addEventListener('input',()=>{storeTouched=true},{capture:true,once:true});
 $('#pay').textContent=S.pay;$('#cp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(S.pay).then(()=>{$('#cp').textContent='✅ Copiado'},()=>{})};
 document.querySelectorAll('.gc').forEach(b=>b.onclick=()=>{const x=S.games[+b.dataset.g];if(x.soon)return;pick(+b.dataset.g)});
 adminBtn();
@@ -109,17 +122,20 @@ $('#send').onclick=send;draw();
 function unlock(){$('#modal').innerHTML=`<div class="ov"><div class="box" style="max-width:400px"><h2>🔒 Acceso de administración</h2><p>Inicia sesión con la cuenta autorizada de GitHub.</p><div class="err" id="pe">${esc(storeLoadError)}</div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="po" style="flex:1">Continuar con GitHub</button><button class="btn g" id="pc">Cancelar</button></div></div></div>`;
 $('#po').onclick=async()=>{
 $('#pe').textContent='Verificando acceso…';
-const {data:{session},error:sessionError}=await db.auth.getSession();
+try{
+const client=await getDb();
+const {data:{session},error:sessionError}=await client.auth.getSession();
 if(sessionError){$('#pe').textContent='No se pudo comprobar la sesión: '+sessionError.message;return}
 if(!session){
-const {error}=await db.auth.signInWithOAuth({provider:'github',options:{redirectTo:location.origin+location.pathname}});
+const {error}=await client.auth.signInWithOAuth({provider:'github',options:{redirectTo:location.origin+location.pathname}});
 if(error)$('#pe').textContent='No se pudo iniciar sesión: '+error.message;
 return;
 }
-const {data:member,error}=await db.from('store_admins').select('user_id').eq('user_id',session.user.id).maybeSingle();
+const {data:member,error}=await client.from('store_admins').select('user_id').eq('user_id',session.user.id).maybeSingle();
 if(error){$('#pe').textContent='No se pudo verificar el permiso: '+error.message+'. Revisa la configuración de Supabase.';return}
 if(!member){$('#pe').textContent=`Esta cuenta aún no es administradora. En Supabase SQL Editor ejecuta: INSERT INTO public.store_admins (user_id) VALUES ('${session.user.id}');`;return}
 openAdmin();
+}catch(error){$('#pe').textContent='No se pudo iniciar o verificar la sesión: '+(error.message||'error de conexión.')}
 };
 $('#pc').onclick=()=>$('#modal').innerHTML=''}
 function adminBtn(){const b=$('#adm');if(b){b.innerHTML='<button class="btn s" id="ab">⚙️ Admin</button>';$('#ab').onclick=unlock}}
@@ -168,7 +184,8 @@ document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{sync();D.games
 $('#sv').onclick=async()=>{sync();if(D.wa.length<10)return $('#ae').textContent='Número de WhatsApp inválido.';
 $('#ae').textContent='Guardando cambios…';
 try{
-const {error}=await db.from('store_config').upsert({id:'main',data:D});
+const client=await getDb();
+const {error}=await client.from('store_config').upsert({id:'main',data:D});
 if(error)throw error;
 S=JSON.parse(JSON.stringify(D));storeLoadError='';
 $('#ae').textContent='Cambios guardados y visibles para todos.';
